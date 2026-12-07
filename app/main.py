@@ -1,4 +1,5 @@
 import argparse
+import json
 import os
 import sys
 
@@ -46,8 +47,13 @@ def main():
         raise RuntimeError("no choices in response")
 
     print("Logs!", file=sys.stderr)
-    print(chat.choices[0].message.content)
-
+    if chat.choices[0].message.content:
+        print(chat.choices[0].message.content)
+    for tool in chat.choices[0].message.tool_calls or []:
+        args = json.loads(tool.function.arguments)
+        if tool.function.name == "Read":
+            with open(args["file_path"], "r") as f:
+                print(f.read())
 
 if __name__ == "__main__":
     main()
